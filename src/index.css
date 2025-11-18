@@ -21,6 +21,17 @@
     @apply block w-full rounded-md border-none bg-gray-100 focus:ring-0;
   }
 
+  /* Remove number input spinners/arrows */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
   td:last-child,
   th:last-child {
     @apply px-0;

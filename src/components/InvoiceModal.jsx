@@ -117,28 +117,61 @@ const InvoiceModal = ({
             leaveFrom="opacity-100 scale-100"
             leaveTo="opacity-0 scale-95"
           >
-            <div className="my-8 inline-block w-full max-w-md transform overflow-hidden rounded-lg bg-white text-left align-middle shadow-xl transition-all">
-              <div className="p-4" id="print">
-                <h1 className="text-center text-lg font-bold text-gray-900">
+            <div className="my-8 inline-block w-full max-w-2xl transform overflow-hidden rounded-lg bg-white text-left align-middle shadow-xl transition-all">
+              <div className="p-6" id="print">
+                <h1 className="text-center text-xl font-bold text-gray-900 mb-4">
                   INVOICE
                 </h1>
-                <div className="mt-6">
-                  <div className="mb-4 grid grid-cols-2">
-                    <span className="font-bold">Invoice Number:</span>
-                    <span>{invoiceInfo.invoiceNumber}</span>
-                    <span className="font-bold">Cashier:</span>
-                    <span>{invoiceInfo.cashierName}</span>
-                    <span className="font-bold">Customer:</span>
-                    <span>{invoiceInfo.customerName}</span>
+                
+                <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
+                  {/* Company Info */}
+                  <div>
+                    <h2 className="font-bold mb-2">From:</h2>
+                    {invoiceInfo.companyName && (
+                      <div className="font-semibold">{invoiceInfo.companyName}</div>
+                    )}
+                    {invoiceInfo.companyAddress && <div>{invoiceInfo.companyAddress}</div>}
+                    {invoiceInfo.companyPhone && <div>Phone: {invoiceInfo.companyPhone}</div>}
+                    {invoiceInfo.companyEmail && <div>Email: {invoiceInfo.companyEmail}</div>}
+                    {invoiceInfo.companyGST && <div>GST: {invoiceInfo.companyGST}</div>}
                   </div>
+                  
+                  {/* Invoice Details */}
+                  <div className="text-right">
+                    <div className="mb-2">
+                      <span className="font-bold">Invoice #:</span> {invoiceInfo.invoiceNumber}
+                    </div>
+                    <div className="mb-2">
+                      <span className="font-bold">Date:</span>{' '}
+                      {invoiceInfo.invoiceDate
+                        ? new Date(invoiceInfo.invoiceDate + 'T00:00:00').toLocaleDateString('en-GB')
+                        : ''}
+                    </div>
+                    {invoiceInfo.dueDate && (
+                      <div className="mb-2">
+                        <span className="font-bold">Due Date:</span>{' '}
+                        {new Date(invoiceInfo.dueDate + 'T00:00:00').toLocaleDateString('en-GB')}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-                  <table className="w-full text-left">
+                <div className="mb-6 text-sm">
+                  <h2 className="font-bold mb-2">Bill To:</h2>
+                  <div className="font-semibold">{invoiceInfo.customerName}</div>
+                  {invoiceInfo.customerAddress && <div>{invoiceInfo.customerAddress}</div>}
+                  {invoiceInfo.customerPhone && <div>Phone: {invoiceInfo.customerPhone}</div>}
+                  {invoiceInfo.customerEmail && <div>Email: {invoiceInfo.customerEmail}</div>}
+                </div>
+
+                <div className="mt-4">
+                  <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-y border-black/10 text-sm md:text-base">
-                        <th>ITEM</th>
-                        <th className="text-center">QTY</th>
-                        <th className="text-right">PRICE</th>
-                        <th className="text-right">AMOUNT</th>
+                      <tr className="border-y border-black/10">
+                        <th className="py-2">ITEM</th>
+                        <th className="text-center py-2">QTY</th>
+                        <th className="text-right py-2">PRICE</th>
+                        <th className="text-right py-2">AMOUNT</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -149,10 +182,10 @@ const InvoiceModal = ({
                             {item.qty}
                           </td>
                           <td className="min-w-[80px] text-right">
-                            ${Number(item.price).toFixed(2)}
+                            ₹{Number(item.price).toFixed(2)}
                           </td>
                           <td className="min-w-[90px] text-right">
-                            ${Number(item.price * item.qty).toFixed(2)}
+                            ₹{Number(item.price * item.qty).toFixed(2)}
                           </td>
                         </tr>
                       ))}
@@ -162,29 +195,47 @@ const InvoiceModal = ({
                   <div className="mt-4 flex flex-col items-end space-y-2">
                     <div className="flex w-full justify-between border-t border-black/10 pt-2">
                       <span className="font-bold">Subtotal:</span>
-                      <span>${invoiceInfo.subtotal.toFixed(2)}</span>
+                      <span>₹{invoiceInfo.subtotal.toFixed(2)}</span>
                     </div>
                     <div className="flex w-full justify-between">
                       <span className="font-bold">Discount:</span>
-                      <span>${invoiceInfo.discountRate.toFixed(2)}</span>
+                      <span>₹{invoiceInfo.discountRate.toFixed(2)}</span>
                     </div>
                     <div className="flex w-full justify-between">
                       <span className="font-bold">Tax:</span>
-                      <span>${invoiceInfo.taxRate.toFixed(2)}</span>
+                      <span>₹{invoiceInfo.taxRate.toFixed(2)}</span>
                     </div>
                     <div className="flex w-full justify-between border-t border-black/10 py-2">
                       <span className="font-bold">Total:</span>
                       <span className="font-bold">
-                        $
+                        ₹
                         {invoiceInfo.total % 1 === 0
                           ? invoiceInfo.total
                           : invoiceInfo.total.toFixed(2)}
                       </span>
                     </div>
                   </div>
+
+                  {/* Notes and Payment Terms */}
+                  {(invoiceInfo.notes || invoiceInfo.paymentTerms) && (
+                    <div className="mt-6 pt-4 border-t border-black/10 text-sm space-y-2">
+                      {invoiceInfo.notes && (
+                        <div>
+                          <span className="font-bold">Notes:</span>
+                          <div className="mt-1 text-gray-700">{invoiceInfo.notes}</div>
+                        </div>
+                      )}
+                      {invoiceInfo.paymentTerms && (
+                        <div>
+                          <span className="font-bold">Payment Terms:</span>
+                          <div className="mt-1 text-gray-700">{invoiceInfo.paymentTerms}</div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
-              <div className="mt-4 flex space-x-2 px-4 pb-6">
+              <div className="flex space-x-2 px-6 pb-6">
                 <button
                   className="flex w-full items-center justify-center space-x-1 rounded-md border border-blue-500 py-2 text-sm text-blue-500 shadow-sm hover:bg-blue-500 hover:text-white"
                   onClick={SaveAsPDFHandler}
